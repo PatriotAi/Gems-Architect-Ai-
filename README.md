@@ -81,7 +81,7 @@ npm run dev
 
 ## 🛠️ Стек Технологій
 
-- **Frontend**: React 19, TypeScript, Vite 6, Tailwind CSS v4, Motion (Framer Motion)
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4, Motion (Framer Motion)
 - **AI SDK**: `@google/genai` (Google Gen AI SDK v1)
 - **Icons**: Lucide React
 - **Database & Auth**: Firebase Firestore & Firebase Auth
