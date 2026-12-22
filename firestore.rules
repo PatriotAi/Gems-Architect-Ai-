@@ -21,7 +21,8 @@ service cloud.firestore {
 
     // Matches for connection test
     match /test/connection {
-      allow read, write: if true;
+      allow read: if true;
+      allow write: if false;
     }
   }
 }
