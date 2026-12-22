@@ -10,7 +10,7 @@
 # користувача (як PatriotAi) — не потрібен.
 # Копія в репозиторії = .github/workflows/repo-check.yml; правити ШАБЛОН, копії оновлювати з нього.
 # Монітор (automations/repo-monitor) звіряє копії з шаблоном за рядком sync нижче.
-# sync: ai-lab templates/ci/repo-check.yml v6 (2026-11-03)
+# sync: ai-lab templates/ci/repo-check.yml v9 (2026-12-22)
 name: Repo check
 
 on:
@@ -43,8 +43,8 @@ jobs:
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Звіт не зберігаємо як артефакт: квота сховища переповнювалась (2026-12-13);
-          # повноту скану тримає наступний крок, результат — у журналі job.
+          # Звіт не зберігаємо як артефакт: вичерпана квота сховища валила job при «no leaks found».
+          # На код виходу при знайденому секреті не впливає; результат — у журналі job.
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
       # Дія на push/PR сканує лише `--no-merges --first-parent base^..head` (перевірено за її кодом
       # на закріпленому SHA): коміт, що прийшов злиттям іншої гілки, вона пропускає, а `git log -p`
@@ -71,7 +71,7 @@ jobs:
             range="--all"   # ручний запуск; перше заливання гілки за замовчуванням; force-push без попереднього коміту
           fi
           echo "діапазон: $range ($(git rev-list --count "$range") комітів)"
-          gitleaks detect --redact --no-banner --log-opts="--diff-merges=first-parent $range"
+          gitleaks detect --redact --verbose --no-banner --log-opts="--diff-merges=first-parent $range"
 
   node:
     name: node (lint · build · test)
@@ -82,8 +82,16 @@ jobs:
         id: detect
         run: |
           if [ -f package.json ]; then echo "node=true" >> "$GITHUB_OUTPUT"; else echo "node=false" >> "$GITHUB_OUTPUT"; fi
-      - if: steps.detect.outputs.node == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v4
+          # engines.node є → CI збирає на тій самій версії, що й хостинг (Vercel бере її звідти);
+          # інакше зелений CI на lts/* не доводить, що збереться прод (v7, урок 2026-11-14).
+          if [ -f package.json ] && node -e 'process.exit(require("./package.json").engines?.node ? 0 : 1)'; then
+            echo "engines=true" >> "$GITHUB_OUTPUT"; else echo "engines=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.detect.outputs.node == 'true' && steps.detect.outputs.engines == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+      - if: steps.detect.outputs.node == 'true' && steps.detect.outputs.engines != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
       - name: install
