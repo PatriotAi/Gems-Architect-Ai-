@@ -2,7 +2,7 @@
 
 Платформа проектування, моделювання та безпечного розгортання Агентного ШІ (**Custom Gems**) на базі **Google Gemini 3.5 & 3.1 Pro/Flash**, підтриманням **LLM Guardrails**, стандарту **EU AI Act / GDPR 2026**, **Media Analytics** та **Creative Studio**.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/PatriotAi/Gems-Architect-Ai-&env=VITE_GEMINI_API_KEY)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/PatriotAi/Gems-Architect-Ai-)
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/PatriotAi/Gems-Architect-Ai-)
 
 ---
@@ -12,11 +12,13 @@
 ### Варіант 1: Запуск у 1 клік через Vercel / Netlify (Рекомендовано)
 1. Натисніть кнопку **[Deploy with Vercel]** вище.
 2. Авторизуйтесь у Vercel за допомогою вашого GitHub-акаунту.
-3. Додайте змінну середовища: `VITE_GEMINI_API_KEY` (ваш безкоштовний ключ з [Google AI Studio](https://aistudio.google.com/)).
-4. Натисніть **Deploy** — за 30 секунд додаток буде готовий і матиме власне публічне веб-посилання!
+3. Натисніть **Deploy** — за 30 секунд додаток буде готовий і матиме власне публічне веб-посилання!
+4. Відкрийте додаток і введіть свій ключ кнопкою **🔑 API Key** (див. варіант 2). Безкоштовний ключ можна отримати в [Google AI Studio](https://aistudio.google.com/).
+
+> ⚠️ **Не додавайте ключ Gemini у змінні середовища хостингу** — ні `VITE_GEMINI_API_KEY`, ні `GEMINI_API_KEY`. Під час збірки обидві вшиваються в код сторінки, і ключ зможе побачити кожен відвідувач сайту. Якщо ви вже так зробили, видаліть змінну, відкличте цей ключ у Google AI Studio і розгорніть додаток заново.
 
 ### Варіант 2: Введення API ключа прямо в інтерфейсі програми
-Якщо ви відкриваєте розгорнуту версію без попередньо налаштованого сервера, ви можете просто натиснути кнопку **🔑 API Key** у правому верхньому куті веб-додатку та ввести свій Gemini API Key. Ключ безпечно зберігається у вашому локальному браузері (`localStorage`).
+Якщо ви відкриваєте розгорнуту версію без попередньо налаштованого сервера, ви можете просто натиснути кнопку **🔑 API Key** у правому верхньому куті веб-додатку та ввести свій Gemini API Key. Ключ зберігається лише у вашому браузері (`localStorage`) у відкритому вигляді, тому не вводьте його на чужому чи спільному пристрої.
 
 ---
 
@@ -68,8 +70,8 @@ cp .env.example .env
 Додайте свій API ключ Gemini у `.env`:
 ```env
 GEMINI_API_KEY="AIzaSy..."
-VITE_GEMINI_API_KEY="AIzaSy..."
 ```
+> ⚠️ Лише для локального запуску: збірка (`npm run build`) вшиває цей ключ у файли `dist/`, тому не публікуйте таку збірку.
 
 ### 4. Запуск локального сервера
 ```bash
